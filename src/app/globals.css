@@ -1,26 +1,401 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core colors - Apple-inspired minimal palette */
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  
+  /* Cards */
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  
+  /* Interactive elements */
+  --primary: #0071e3;
+  --primary-foreground: #ffffff;
+  --primary-muted: #e8f0fe;
+  
+  /* Semantic colors */
+  --success: #34c759;
+  --success-foreground: #ffffff;
+  --success-muted: #e8f8ed;
+  
+  --info: #007aff;
+  --info-foreground: #ffffff;
+  --info-muted: #e8f0fe;
+  
+  --warning: #ff9500;
+  --warning-foreground: #ffffff;
+  --warning-muted: #fff5e6;
+  
+  --danger: #ff3b30;
+  --danger-foreground: #ffffff;
+  --danger-muted: #ffe8e7;
+  
+  /* Utility */
+  --border: #d2d2d7;
+  --muted: #f0f0f2;
+  --muted-foreground: #86868b;
+  --accent: #f0f0f2;
+  --accent-foreground: #1d1d1f;
+  
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-muted: #f5f5f7;
+  --sidebar-muted-foreground: #86868b;
+  --sidebar-border: #d2d2d7;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 76px;
+  
+  /* Shadows - soft Apple-like */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-card: 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-xl: 0 8px 24px rgba(0,0,0,0.1);
+  
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+  
+  /* Font - Apple system font stack */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", "Geist", system-ui, sans-serif;
+  --font-arabic: "SF Arabic", -apple-system, BlinkMacSystemFont, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+}
+
+.dark {
+  --background: #121214;
+  --foreground: #f5f5f7;
+  
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  --primary-muted: #1a2a3f;
+  
+  --success: #30d158;
+  --success-foreground: #121214;
+  --success-muted: #1a2e1a;
+  
+  --info: #0a84ff;
+  --info-foreground: #121214;
+  --info-muted: #1a2a3f;
+  
+  --warning: #ff9f0a;
+  --warning-foreground: #121214;
+  --warning-muted: #2e2a1a;
+  
+  --danger: #ff453a;
+  --danger-foreground: #121214;
+  --danger-muted: #2e1a1a;
+  
+  --border: #333336;
+  --muted: #1c1c1e;
+  --muted-foreground: #98989d;
+  --accent: #1c1c1e;
+  --accent-foreground: #f5f5f7;
+  
+  --sidebar: #1c1c1e;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-muted: #2c2c2e;
+  --sidebar-muted-foreground: #98989d;
+  --sidebar-border: #333336;
+  
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+  --shadow-md: 0 2px 6px rgba(0,0,0,0.16);
+  --shadow-card: 0 1px 4px rgba(0,0,0,0.12);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.2);
+  --shadow-xl: 0 8px 24px rgba(0,0,0,0.25);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius: var(--radius-md);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
+
+/* Arabic font override */
+[dir="rtl"] body,
+[dir="rtl"] * {
+  font-family: var(--font-arabic), var(--font-sans);
+}
+
+/* Comprehensive RTL Layout Rules */
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-down {
+  /* Icons that indicate direction should be flipped in RTL */
+}
+
+[dir="rtl"] .lucide-arrow-right {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .lucide-arrow-left {
+  transform: scaleX(-1);
+}
+
+/* Flip chevron icons for RTL */
+[dir="rtl"] .lucide-chevron-right {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .lucide-chevron-left {
+  transform: scaleX(-1);
+}
+
+/* Fix margin/padding for RTL */
+[dir="rtl"] .ml-1 { margin-left: 0 !important; margin-right: 0.25rem !important; }
+[dir="rtl"] .ml-2 { margin-left: 0 !important; margin-right: 0.5rem !important; }
+[dir="rtl"] .ml-3 { margin-left: 0 !important; margin-right: 0.75rem !important; }
+[dir="rtl"] .ml-4 { margin-left: 0 !important; margin-right: 1rem !important; }
+[dir="rtl"] .mr-1 { margin-right: 0 !important; margin-left: 0.25rem !important; }
+[dir="rtl"] .mr-2 { margin-right: 0 !important; margin-left: 0.5rem !important; }
+[dir="rtl"] .mr-3 { margin-right: 0 !important; margin-left: 0.75rem !important; }
+[dir="rtl"] .mr-4 { margin-right: 0 !important; margin-left: 1rem !important; }
+
+[dir="rtl"] .pl-1 { padding-left: 0 !important; padding-right: 0.25rem !important; }
+[dir="rtl"] .pl-2 { padding-left: 0 !important; padding-right: 0.5rem !important; }
+[dir="rtl"] .pl-3 { padding-left: 0 !important; padding-right: 0.75rem !important; }
+[dir="rtl"] .pl-4 { padding-left: 0 !important; padding-right: 1rem !important; }
+[dir="rtl"] .pr-1 { padding-right: 0 !important; padding-left: 0.25rem !important; }
+[dir="rtl"] .pr-2 { padding-right: 0 !important; padding-left: 0.5rem !important; }
+[dir="rtl"] .pr-3 { padding-right: 0 !important; padding-left: 0.75rem !important; }
+[dir="rtl"] .pr-4 { padding-right: 0 !important; padding-left: 1rem !important; }
+
+/* Flip text-align for RTL where appropriate */
+[dir="rtl"] .text-left { text-align: right !important; }
+[dir="rtl"] .text-right { text-align: left !important; }
+
+/* Fix border-radius for RTL */
+[dir="rtl"] .rounded-l-md,
+[dir="rtl"] .rounded-l-lg,
+[dir="rtl"] .rounded-l-xl,
+[dir="rtl"] .rounded-l-2xl {
+  border-radius: 0;
+  border-top-right-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+}
+
+[dir="rtl"] .rounded-r-md,
+[dir="rtl"] .rounded-r-lg,
+[dir="rtl"] .rounded-r-xl,
+[dir="rtl"] .rounded-r-2xl {
+  border-radius: 0;
+  border-top-left-radius: var(--radius-md);
+  border-bottom-left-radius: var(--radius-md);
+}
+
+/* Progress bar direction fix */
+[dir="rtl"] .absolute.inset-y-0.left-0.rounded-full {
+  left: auto !important;
+  right: 0 !important;
+}
+
+/* Transform based animations for RTL */
+[dir="rtl"] [style*="translateX"] {
+  /* Reset transforms that rely on direction */
+}
+
+/* Sidebar mobile drawer */
+[dir="rtl"] .translate-x-full {
+  transform: translateX(-100%) !important;
+}
+
+[dir="rtl"] .-translate-x-full {
+  transform: translateX(100%) !important;
+}
+
+/* Fix for Recharts tooltips - they will auto-adjust based on dir */
+
+/* Recharts legend in RTL */
+[dir="rtl"] .recharts-legend-wrapper {
+  direction: ltr;
+}
+
+/* Axis labels in RTL charts should remain LTR for numbers */
+[dir="rtl"] .recharts-text {
+  direction: ltr;
+}
+
+/* Fix for select component dropdowns */
+[dir="rtl"] select,
+[dir="rtl"] [role="listbox"] {
+  background-position: left 0.5rem center !important;
+  padding-right: 0.75rem !important;
+  padding-left: 2rem !important;
+}
+
+/* Fix slider direction */
+[dir="rtl"] input[type="range"] {
+  direction: rtl;
+}
+
+/* General RTL text improvements */
+[dir="rtl"] .font-mono {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Table header alignment in RTL */
+[dir="rtl"] th.text-left,
+[dir="rtl"] td.text-left {
+  text-align: right !important;
+}
+
+[dir="rtl"] th.text-right,
+[dir="rtl"] td.text-right {
+  text-align: left !important;
+}
+
+/* Fix for search inputs icon positioning */
+[dir="rtl"] input[type="text"] ~ .absolute.left-3,
+[dir="rtl"] input[type="text"] ~ svg.absolute.left-3 {
+  left: auto !important;
+  right: 0.75rem !important;
+}
+
+[dir="rtl"] .pl-9 {
+  padding-left: 0.75rem !important;
+  padding-right: 2.25rem !important;
+}
+
+[dir="rtl"] input::placeholder {
+  text-align: right;
+}
+
+/* Dialog content positioning */
+[dir="rtl"] .dialog-content {
+  text-align: right;
+}
+
+/* Fix dialog footer buttons */
+[dir="rtl"] .justify-end {
+  justify-content: flex-start !important;
+}
+
+[dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+[dir="rtl"] .space-x-3 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+[dir="rtl"] .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+[dir="rtl"] .space-x-reverse {
+  --tw-space-x-reverse: 0;
+}
+
+/* Flex direction reverse for grid items that use flex */
+[dir="rtl"] .flex-row {
+  flex-direction: row-reverse;
+}
+
+/* Don't reverse everything - only specific cases */
+[dir="rtl"] .items-center.flex-row.justify-between {
+  flex-direction: row;
+}
+
+/* Chart tooltips fix */
+[dir="rtl"] .recharts-tooltip-wrapper {
+  direction: ltr;
+}
+
+/* Fix for numbers in RTL */
+[dir="rtl"] .tabular-nums {
+  direction: ltr;
+}
+
+/* Ensure Lucide icons in buttons look correct */
+[dir="rtl"] button svg:first-child:not(:only-child) {
+  margin-left: 0.5rem;
+  margin-right: 0;
+}
+
+[dir="rtl"] button svg:last-child:not(:only-child) {
+  margin-right: 0.5rem;
+  margin-left: 0;
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted-foreground);
+  border-radius: 2px;
+  opacity: 0.4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Selection */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Subtle fade-in animation only for main content */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in var(--transition-base) ease-out;
+}
+
