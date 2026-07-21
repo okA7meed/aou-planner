@@ -3,72 +3,62 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Core colors - Apple-inspired minimal palette */
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  
-  /* Cards */
-  --card: #ffffff;
-  --card-foreground: #1d1d1f;
-  
-  /* Interactive elements */
-  --primary: #0071e3;
+  --background: #f4f7ff;
+  --foreground: #111827;
+
+  --card: rgba(255, 255, 255, 0.86);
+  --card-foreground: #111827;
+
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --primary-muted: #e8f0fe;
-  
-  /* Semantic colors */
-  --success: #34c759;
+  --primary-muted: #dbeafe;
+
+  --success: #16a34a;
   --success-foreground: #ffffff;
-  --success-muted: #e8f8ed;
-  
-  --info: #007aff;
+  --success-muted: #dcfce7;
+
+  --info: #2563eb;
   --info-foreground: #ffffff;
-  --info-muted: #e8f0fe;
-  
-  --warning: #ff9500;
+  --info-muted: #dbeafe;
+
+  --warning: #f59e0b;
   --warning-foreground: #ffffff;
-  --warning-muted: #fff5e6;
-  
-  --danger: #ff3b30;
+  --warning-muted: #fef3c7;
+
+  --danger: #ef4444;
   --danger-foreground: #ffffff;
-  --danger-muted: #ffe8e7;
-  
-  /* Utility */
-  --border: #d2d2d7;
-  --muted: #f0f0f2;
-  --muted-foreground: #86868b;
-  --accent: #f0f0f2;
-  --accent-foreground: #1d1d1f;
-  
-  /* Sidebar */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1d1d1f;
-  --sidebar-muted: #f5f5f7;
-  --sidebar-muted-foreground: #86868b;
-  --sidebar-border: #d2d2d7;
+  --danger-muted: #fee2e2;
+
+  --border: #dbe2f0;
+  --muted: #f3f6fc;
+  --muted-foreground: #64748b;
+  --accent: #eef2ff;
+  --accent-foreground: #111827;
+
+  --sidebar: rgba(255, 255, 255, 0.92);
+  --sidebar-foreground: #111827;
+  --sidebar-muted: #f8fafc;
+  --sidebar-muted-foreground: #64748b;
+  --sidebar-border: #e2e8f0;
   --sidebar-width: 256px;
   --sidebar-collapsed-width: 76px;
-  
-  /* Shadows - soft Apple-like */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
-  --shadow-md: 0 2px 6px rgba(0,0,0,0.06);
-  --shadow-card: 0 1px 4px rgba(0,0,0,0.04);
-  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
-  --shadow-xl: 0 8px 24px rgba(0,0,0,0.1);
-  
-  /* Border Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.12);
+  --shadow-xl: 0 26px 60px rgba(15, 23, 42, 0.16);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
-  
-  /* Transitions */
+
   --transition-fast: 150ms ease;
-  --transition-base: 200ms ease;
-  --transition-slow: 300ms ease;
-  
-  /* Font - Apple system font stack */
+  --transition-base: 220ms ease;
+  --transition-slow: 320ms ease;
+
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", "Geist", system-ui, sans-serif;
   --font-arabic: "SF Arabic", -apple-system, BlinkMacSystemFont, "Noto Sans Arabic", system-ui, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
@@ -138,13 +128,38 @@
 }
 
 body {
-  background: var(--background);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(255, 255, 255, 0.95) 35%, rgba(147, 197, 253, 0.12));
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  transition: background 240ms ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%), radial-gradient(circle at bottom right, rgba(22, 163, 74, 0.12), transparent 24%);
+  z-index: -1;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-card);
+}
+
+.dark .glass-panel {
+  background: rgba(17, 24, 39, 0.72);
+}
+
+.soft-ring {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.16);
 }
 
 /* Arabic font override */

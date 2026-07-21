@@ -1,23 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Edit3, Clock, AlertTriangle, CheckCircle, Lock, RefreshCw } from "lucide-react";
-import { Course, AouLetterGrade } from "@/types/course";
+import { MoreHorizontal, Edit3, RefreshCw, Trash2, Clock, AlertTriangle, CheckCircle, Lock } from "lucide-react";
+import { Course } from "@/types/course";
 import { DifficultyBadge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { numericToLetterGrade, letterToGpaPoints, getAouClassification } from "@/lib/aouGpaEngine";
+import { numericToLetterGrade, letterToGpaPoints } from "@/lib/aouGpaEngine";
 import { useLanguage } from "@/lib/language-provider";
 
 interface CourseCardProps {
   course: Course;
   onEdit: (course: Course) => void;
+  onReplace: (course: Course) => void;
+  onDelete: (course: Course) => void;
   status: "completed" | "registered" | "locked" | "available";
   missingPrerequisites: string[];
 }
 
-export function CourseCard({ course, onEdit, status, missingPrerequisites }: CourseCardProps) {
+export function CourseCard({ course, onEdit, onReplace, onDelete, status, missingPrerequisites }: CourseCardProps) {
   const { t } = useLanguage();
+  const [showActions, setShowActions] = useState(false);
   const isLocked = status === "locked";
   const isCompleted = status === "completed";
   const isRegistered = status === "registered";
@@ -80,6 +84,58 @@ export function CourseCard({ course, onEdit, status, missingPrerequisites }: Cou
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <DifficultyBadge difficulty={course.difficulty} />
+            <div className="relative">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowActions((prev) => !prev);
+                }}
+                className="rounded-full p-1.5 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+              {showActions && (
+                <div className="absolute right-0 top-full z-20 mt-2 w-40 rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-700 dark:bg-gray-900">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowActions(false);
+                      onEdit(course);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                  >
+                    <Edit3 className="h-4 w-4" />
+                    {t("course.card.edit")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowActions(false);
+                      onReplace(course);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                    {t("course.card.replace")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowActions(false);
+                      onDelete(course);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {t("course.card.delete")}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

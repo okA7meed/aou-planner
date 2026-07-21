@@ -11,6 +11,8 @@ import { useLanguage } from "@/lib/language-provider";
 interface SemesterSectionProps {
   semester: SemesterGroup;
   onEditCourse: (course: Course) => void;
+  onReplaceCourse: (course: Course) => void;
+  onDeleteCourse: (course: Course) => void;
   getCourseStatus: (course: Course) => "completed" | "registered" | "locked" | "available";
   getMissingPrereqs: (course: Course) => string[];
 }
@@ -23,6 +25,8 @@ const semesterNames: Record<number, string> = {
 export function SemesterSection({
   semester,
   onEditCourse,
+  onReplaceCourse,
+  onDeleteCourse,
   getCourseStatus,
   getMissingPrereqs,
 }: SemesterSectionProps) {
@@ -116,6 +120,8 @@ export function SemesterSection({
                   <CourseCard
                     course={course}
                     onEdit={onEditCourse}
+                    onReplace={onReplaceCourse}
+                    onDelete={onDeleteCourse}
                     status={getCourseStatus(course)}
                     missingPrerequisites={getMissingPrereqs(course)}
                   />

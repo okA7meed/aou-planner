@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, useCallback } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import {
   GraduationCap,
   BookOpen,
@@ -14,6 +14,7 @@ import {
   Bot,
   Lightbulb,
   BookMarked,
+  Sparkles,
 } from "lucide-react";
 import { Course } from "@/types/course";
 import { useCourseStore } from "@/store/useCourseStore";
@@ -29,6 +30,7 @@ import { useLanguage } from "@/lib/language-provider";
 
 export default function Home() {
   const { t } = useLanguage();
+  const router = useRouter();
   const {
     courses,
     updateCourse,
@@ -69,21 +71,47 @@ export default function Home() {
     <div className="min-h-screen bg-[var(--background)]">
       <main className="mx-auto max-w-5xl px-4 sm:px-6 py-6 space-y-6">
         {/* Page Header */}
-        <div>
-          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight">
-            {t("dashboard.academic.overview")}
-          </h1>
-          <p className="text-sm text-[var(--muted-foreground)] mt-1">
-            {stats.progressPercentage < 100
-              ? t("dashboard.credit.hours.completed", { completed: stats.completedHours, total: stats.totalHours })
-              : t("dashboard.all.completed")}
-          </p>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)]/80 px-3 py-1 text-xs font-medium text-[var(--primary)] shadow-sm">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{t("dashboard.study.momentum")}</span>
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight">
+              {t("dashboard.academic.overview")}
+            </h1>
+            <p className="text-sm text-[var(--muted-foreground)] mt-1">
+              {stats.progressPercentage < 100
+                ? t("dashboard.credit.hours.completed", { completed: stats.completedHours, total: stats.totalHours })
+                : t("dashboard.all.completed")}
+            </p>
+          </div>
         </div>
+
+        <Card className="overflow-hidden border-[var(--primary)]/15 bg-gradient-to-br from-[var(--primary)]/10 via-[var(--card)] to-[var(--success)]/10">
+          <CardContent className="p-5 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+              <p className="text-sm font-semibold text-[var(--primary)]">{t("dashboard.next.best.move")}</p>
+                <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)] tracking-tight">
+                  {recommendedCourses[0] ? t("dashboard.keep.momentum", { code: recommendedCourses[0].code }) : t("dashboard.on.track")}
+                </h2>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                  {t("dashboard.review.semester")}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => router.push("/courses")}>{t("dashboard.open.courses")}</Button>
+                <Button variant="outline" size="sm" onClick={() => router.push("/ai-advisor")}>{t("dashboard.ask.ai")}</Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Stats Row - 6 key metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <StatCard
-            title="CGPA"
+            title={t("dashboard.current.cgpa")}
             value={currentGPA.toFixed(2)}
             icon={TrendingUp}
             accent="info"
@@ -123,7 +151,7 @@ export default function Home() {
         </div>
 
         {/* Progress Section */}
-        <Card>
+        <Card className="glass-panel border-[var(--border)]/80">
           <CardContent className="p-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div className="shrink-0">
@@ -143,15 +171,15 @@ export default function Home() {
                   total={stats.totalHours}
                 />
                 <div className="grid grid-cols-3 gap-3 mt-4 text-center">
-                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--success-muted)]">
+                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--success-muted)] soft-ring">
                     <p className="text-sm font-semibold text-[var(--success)]">{stats.completedHours}</p>
                     <p className="text-[10px] text-[var(--muted-foreground)]">{t("dashboard.earned")}</p>
                   </div>
-                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--info-muted)]">
+                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--info-muted)] soft-ring">
                     <p className="text-sm font-semibold text-[var(--info)]">{stats.registeredHours}</p>
                     <p className="text-[10px] text-[var(--muted-foreground)]">{t("dashboard.in.progress")}</p>
                   </div>
-                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--warning-muted)]">
+                  <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--warning-muted)] soft-ring">
                     <p className="text-sm font-semibold text-[var(--warning)]">{stats.remainingHours}</p>
                     <p className="text-[10px] text-[var(--muted-foreground)]">{t("dashboard.remaining")}</p>
                   </div>
@@ -177,7 +205,7 @@ export default function Home() {
               {registeredCourses.map((course) => (
                 <div
                   key={course.code}
-                  className="flex items-center justify-between px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]"
+                  className="flex items-center justify-between px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 shadow-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--info-muted)] text-[var(--info)]">
@@ -224,7 +252,7 @@ export default function Home() {
               {recommendedCourses.map((course) => (
                 <div
                   key={course.code}
-                  className="flex items-center justify-between px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]"
+                  className="flex items-center justify-between px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 shadow-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-[var(--foreground)]">{course.code}</p>
@@ -249,28 +277,28 @@ export default function Home() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
           <Link
             href="/courses"
-            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] hover:shadow-[var(--shadow-md)] transition-shadow"
+            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 text-sm text-[var(--foreground)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
             <BookOpen className="h-4 w-4 text-[var(--primary)]" />
             <span>{t("dashboard.links.courses")}</span>
           </Link>
           <Link
             href="/roadmap"
-            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] hover:shadow-[var(--shadow-md)] transition-shadow"
+            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 text-sm text-[var(--foreground)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
             <GraduationCap className="h-4 w-4 text-[var(--primary)]" />
             <span>{t("dashboard.links.roadmap")}</span>
           </Link>
           <Link
             href="/transcript"
-            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] hover:shadow-[var(--shadow-md)] transition-shadow"
+            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 text-sm text-[var(--foreground)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
             <TrendingUp className="h-4 w-4 text-[var(--primary)]" />
             <span>{t("dashboard.links.gpa")}</span>
           </Link>
           <Link
             href="/graduation"
-            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] hover:shadow-[var(--shadow-md)] transition-shadow"
+            className="flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--card)]/80 text-sm text-[var(--foreground)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
             <Target className="h-4 w-4 text-[var(--primary)]" />
             <span>{t("dashboard.links.graduation")}</span>

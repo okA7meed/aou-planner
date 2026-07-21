@@ -13,6 +13,7 @@ import {
 import { Course, GeneratedSemester, RoadmapMode } from "@/types/course";
 import { processAIQuery, AIResponse } from "@/lib/aiEngine";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/language-provider";
 
 interface Message {
   id: string;
@@ -30,14 +31,14 @@ interface AIAssistantProps {
   maxCredits: number;
 }
 
-const SUGGESTED_QUESTIONS = [
-  "What should I register next semester?",
-  "Which course is the hardest?",
-  "How many credits do I have left?",
-  "Can I graduate in 4 semesters?",
-  "Show me the fastest graduation plan",
-  "Explain prerequisites for M251",
-  "What's my current GPA status?",
+const SUGGESTED_QUESTION_KEYS = [
+  "chat.questions.what.next",
+  "chat.questions.hardest",
+  "chat.questions.credits.left",
+  "chat.questions.graduate.four",
+  "chat.questions.fastest.plan",
+  "chat.questions.prerequisites",
+  "chat.questions.gpa.status",
 ];
 
 export function AIAssistant({
@@ -47,6 +48,10 @@ export function AIAssistant({
   currentGPA,
   maxCredits,
 }: AIAssistantProps) {
+  const { language, t } = useLanguage();
+
+  // Get translated suggested questions
+  const suggestedQuestions = SUGGESTED_QUESTION_KEYS.map(key => t(key));
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -169,8 +174,8 @@ export function AIAssistant({
         onClick={() => setIsOpen(true)}
         className={cn(
           "fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full",
-          "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-xl shadow-blue-500/30",
-          "hover:shadow-blue-500/50 hover:scale-105 transition-all duration-200",
+          "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_20px_45px_-16px_rgba(37,99,235,0.8)]",
+          "hover:scale-105 transition-all duration-200",
           isOpen && "hidden"
         )}
       >
@@ -201,10 +206,10 @@ export function AIAssistant({
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-gray-900 dark:text-white">
-                    AI Academic Assistant
+                    {t("chat.header.title")}
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Ask anything about your study plan
+                    {t("chat.header.subtitle")}
                   </p>
                 </div>
               </div>
@@ -306,7 +311,7 @@ export function AIAssistant({
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about your study plan..."
+                  placeholder={t("chat.placeholder")}
                   className="flex-1 h-10 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors"
                   disabled={isTyping}
                 />

@@ -2,13 +2,14 @@
 
 import { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Layers } from "lucide-react";
+import { BookOpen, Layers, Plus, Sparkles } from "lucide-react";
 import { Course } from "@/types/course";
 import { useCourseStore } from "@/store/useCourseStore";
-import { Header } from "@/components/layout/Header";
 import { CourseFilters } from "@/components/courses/CourseFilters";
 import { SemesterSection } from "@/components/courses/SemesterSection";
 import { EditCourseDialog } from "@/components/courses/EditCourseDialog";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-provider";
 
 type SortBy = "code" | "hours" | "difficulty" | "status";
@@ -18,14 +19,15 @@ export default function CoursesPage() {
   const {
     courses,
     updateCourse,
-    resetCourses,
-    importCourses,
-    exportCourses,
+    addCourse,
+    deleteCourse,
+    replaceCourse,
     getSemesters,
     getCourseStatus,
   } = useCourseStore();
 
   const [editCourse, setEditCourse] = useState<Course | null>(null);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit" | "replace">("edit");
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [searchCode, setSearchCode] = useState("");
   const [searchName, setSearchName] = useState("");
@@ -35,13 +37,40 @@ export default function CoursesPage() {
 
   const semesters = useMemo(() => getSemesters(), [getSemesters, courses]);
 
+  const handleCreateCourse = () => {
+    setEditCourse(null);
+    setDialogMode("create");
+    setEditDialogOpen(true);
+  };
+
   const handleEditCourse = (course: Course) => {
     setEditCourse(course);
+    setDialogMode("edit");
     setEditDialogOpen(true);
+  };
+
+  const handleReplaceCourse = (course: Course) => {
+    setEditCourse(course);
+    setDialogMode("replace");
+    setEditDialogOpen(true);
+  };
+
+  const handleDeleteCourse = (course: Course) => {
+    if (window.confirm(`Delete ${course.code}?`)) {
+      deleteCourse(course.code);
+    }
   };
 
   const handleSaveCourse = (code: string, updates: Partial<Course>) => {
     updateCourse(code, updates);
+  };
+
+  const handleCreateNewCourse = (course: Course) => {
+    addCourse(course);
+  };
+
+  const handleReplaceExistingCourse = (oldCode: string, replacement: Course) => {
+    replaceCourse(oldCode, replacement);
   };
 
   const getMissingPrereqs = useMemo(
@@ -108,17 +137,40 @@ export default function CoursesPage() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <Header
-        onReset={resetCourses}
-        onImport={importCourses}
-        onExport={exportCourses}
-      />
-
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-6 space-y-6">
-        <div className="flex items-center gap-2 mb-6">
-          <Layers className="h-5 w-5 text-[var(--primary)]" />
-          <h1 className="text-xl font-semibold text-[var(--foreground)]">{t("courses.title")}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Layers className="h-5 w-5 text-[var(--primary)]" />
+            <h1 className="text-xl font-semibold text-[var(--foreground)]">{t("courses.title")}</h1>
+          </div>
+          <Button onClick={handleCreateCourse} className="gap-2">
+            <Plus className="h-4 w-4" />
+            {t("courses.add.course")}
+          </Button>
         </div>
+
+        <Card className="overflow-hidden border-[var(--primary)]/15 bg-gradient-to-br from-[var(--primary)]/10 via-[var(--card)] to-[var(--success)]/10">
+          <CardContent className="p-5 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)]/80 px-3 py-1 text-xs font-medium text-[var(--primary)] shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{t("courses.sync.map")}</span>
+                </div>
+                <h2 className="mt-3 text-lg font-semibold text-[var(--foreground)] tracking-tight">
+                  {t("courses.track.description")}
+                </h2>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                  {t("courses.automation.note")}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)]/80 px-4 py-3 text-sm text-[var(--muted-foreground)] shadow-sm">
+                <p className="font-semibold text-[var(--foreground)]">{t("courses.tracked.count", { count: courses.length })}</p>
+                <p>{t("courses.completed.so.far", { completed: courses.filter((course) => course.status === "Completed").length })}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Filters */}
         <CourseFilters
@@ -149,6 +201,8 @@ export default function CoursesPage() {
                   key={`${sem.year}-${sem.semester}`}
                   semester={sem}
                   onEditCourse={handleEditCourse}
+                  onReplaceCourse={handleReplaceCourse}
+                  onDeleteCourse={handleDeleteCourse}
                   getCourseStatus={getCourseStatus}
                   getMissingPrereqs={getMissingPrereqs}
                 />
@@ -178,8 +232,12 @@ export default function CoursesPage() {
       <EditCourseDialog
         course={editCourse}
         open={editDialogOpen}
+        mode={dialogMode}
+        existingCourses={courses}
         onOpenChange={setEditDialogOpen}
         onSave={handleSaveCourse}
+        onCreate={handleCreateNewCourse}
+        onReplace={handleReplaceExistingCourse}
       />
     </div>
   );

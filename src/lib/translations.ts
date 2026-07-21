@@ -508,6 +508,73 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.appName": "AOU Planner",
     "common.courses": "courses",
     "common.credits.short": "cr",
+
+    // Dashboard page additions
+    "dashboard.study.momentum": "Study momentum is looking strong",
+    "dashboard.next.best.move": "Next best move",
+    "dashboard.keep.momentum": "Keep momentum with {code}",
+    "dashboard.on.track": "You are on track to finish strong",
+    "dashboard.review.semester": "Review your current semester, unlock the next course, and keep your GPA and graduation plan aligned.",
+    "dashboard.open.courses": "Open courses",
+    "dashboard.ask.ai": "Ask AI advisor",
+
+    // Courses page additions
+    "courses.add.course": "Add Course",
+    "courses.sync.map": "Keep your academic map in sync",
+    "courses.track.description": "Track courses, status, and prerequisites in one calm workspace.",
+    "courses.automation.note": "Add or edit courses and the roadmap, GPA, and progress views stay aligned automatically.",
+    "courses.tracked.count": "{count} courses tracked",
+    "courses.completed.so.far": "{completed} completed so far",
+    "courses.delete.confirm": "Delete {code}?",
+
+    // Course Card Action Menu
+    "course.card.replace": "Replace",
+    "course.card.delete": "Delete",
+
+    // Roadmap page additions
+    "roadmap.generate.button": "Generate Roadmap",
+    "roadmap.study.plan.title": "Generated Study Plan",
+    "roadmap.ready.title.empty": "Ready to Plan Your Path?",
+    "roadmap.ready.desc.empty": "Configure your preferences above and click \"Generate Roadmap\" to get an intelligent study plan tailored to your goals.",
+    "roadmap.generate.empty.button": "Generate Roadmap",
+    "roadmap.timeline.title": "Academic Timeline",
+    "roadmap.timeline.empty": "Generate a roadmap first to see your timeline",
+    "roadmap.graph.title": "Prerequisite Dependency Graph",
+    "roadmap.achievements.title": "Achievements & Badges",
+    "roadmap.validation.issues.title": "Validation Issues Found",
+
+    // Generated Semester
+    "semester.total.hours": "Total: {hours} hrs",
+    "semester.avg.difficulty": "Avg Difficulty: {avg}",
+    "semester.complete.percent": "{pct}% complete",
+
+    // AI Assistant additions
+    "ai.chat.title": "AI Academic Assistant",
+    "ai.chat.subtitle": "Ask anything about your study plan",
+    "ai.typing": "Typing...",
+
+    // AI Advisor page additions
+    "aiadvisor.copilot": "Your academic co-pilot",
+    "aiadvisor.description": "Ask about your next semester, prerequisite locks, graduation timing, or GPA strategy and get a contextual answer instantly.",
+
+    // GPA Dashboard additions
+    "gpa.to.graduate.short": "to graduate",
+    "gpa.no.data.short": "No data",
+
+    // Transcript additions
+    "transcript.classification.label": "Classification",
+
+    // Charts additions
+    "chart.credits": "Credits",
+    "chart.gpa": "GPA",
+    "chart.completed.vs.remaining": "Completed vs Remaining",
+
+    // Simulation additions
+    "simulator.credits": "Credits",
+
+    // Settings additions
+    "settings.current.language.en": "English",
+    "settings.current.language.ar": "العربية",
   },
   ar: {
     // Sidebar
@@ -1016,6 +1083,73 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.appName": "مخطط AOU",
     "common.courses": "مقررات",
     "common.credits.short": "س.م",
+
+    // Dashboard page additions
+    "dashboard.study.momentum": "تقدمك الدراسي يبدو قويًا",
+    "dashboard.next.best.move": "أفضل خطوة تالية",
+    "dashboard.keep.momentum": "حافظ على الزخم مع {code}",
+    "dashboard.on.track": "أنت على المسار الصحيح للانتهاء بنجاح",
+    "dashboard.review.semester": "راجع فصلك الحالي، افتح المقرر التالي، وحافظ على توافق معدلك وخطط التخرج.",
+    "dashboard.open.courses": "فتح المقررات",
+    "dashboard.ask.ai": "اسأل المستشار الذكي",
+
+    // Courses page additions
+    "courses.add.course": "إضافة مقرر",
+    "courses.sync.map": "حافظ على تزامن خريطتك الأكاديمية",
+    "courses.track.description": "تتبع المقررات والحالات والمتطلبات السابقة في مساحة عمل هادئة.",
+    "courses.automation.note": "أضف أو عدل المقررات وستبقى الخطة والمعدل والتقدم متزامنين تلقائيًا.",
+    "courses.tracked.count": "{count} مقررات متتبعة",
+    "courses.completed.so.far": "{completed} مكتملة حتى الآن",
+    "courses.delete.confirm": "حذف {code}؟",
+
+    // Course Card Action Menu
+    "course.card.replace": "استبدال",
+    "course.card.delete": "حذف",
+
+    // Roadmap page additions
+    "roadmap.generate.button": "توليد الخطة",
+    "roadmap.study.plan.title": "خطة الدراسة المُنشأة",
+    "roadmap.ready.title.empty": "هل أنت مستعد لتخطيط مسارك؟",
+    "roadmap.ready.desc.empty": "اختر تفضيلاتك أعلاه وانقر \"توليد الخطة\" للحصول على خطة دراسة ذكية مصممة لأهدافك.",
+    "roadmap.generate.empty.button": "توليد الخطة",
+    "roadmap.timeline.title": "الجدول الزمني الأكاديمي",
+    "roadmap.timeline.empty": "قم بتوليد خطة أولاً لرؤية جدولك الزمني",
+    "roadmap.graph.title": "الرسم البياني للمتطلبات السابقة",
+    "roadmap.achievements.title": "الإنجازات والشارات",
+    "roadmap.validation.issues.title": "تم العثور على مشكلات في التحقق",
+
+    // Generated Semester
+    "semester.total.hours": "الإجمالي: {hours} س",
+    "semester.avg.difficulty": "متوسط الصعوبة: {avg}",
+    "semester.complete.percent": "{pct}% مكتمل",
+
+    // AI Assistant additions
+    "ai.chat.title": "المساعد الأكاديمي الذكي",
+    "ai.chat.subtitle": "اسأل عن خطتك الدراسية",
+    "ai.typing": "جارٍ الكتابة...",
+
+    // AI Advisor page additions
+    "aiadvisor.copilot": "مساعدك الأكاديمي",
+    "aiadvisor.description": "اسأل عن فصلك القادم، المتطلبات السابقة المقفلة، موعد التخرج، أو استراتيجية المعدل واحصل على إجابة سياقية فورية.",
+
+    // GPA Dashboard additions
+    "gpa.to.graduate.short": "للتخرج",
+    "gpa.no.data.short": "لا توجد بيانات",
+
+    // Transcript additions
+    "transcript.classification.label": "التصنيف",
+
+    // Charts additions
+    "chart.credits": "الساعات",
+    "chart.gpa": "المعدل",
+    "chart.completed.vs.remaining": "مكتمل مقابل المتبقي",
+
+    // Simulation additions
+    "simulator.credits": "الساعات",
+
+    // Settings additions
+    "settings.current.language.en": "English",
+    "settings.current.language.ar": "العربية",
   },
 };
 

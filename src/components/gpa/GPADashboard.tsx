@@ -25,12 +25,14 @@ import {
 import { Course } from "@/types/course";
 import { ProgressRing } from "@/components/dashboard/ProgressRing";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/lib/language-provider";
 
 interface GPADashboardProps {
   courses: Course[];
 }
 
 export function GPADashboard({ courses }: GPADashboardProps) {
+  const { t } = useLanguage();
   const gpaResult = useMemo(() => calculateAouGpa(courses), [courses]);
   const classification = useMemo(() => getAouClassification(gpaResult.cgpa), [gpaResult.cgpa]);
   const extremes = useMemo(() => getSemesterGpaExtremes(courses), [courses]);
@@ -53,7 +55,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
             </div>
             <div className="flex-1 space-y-3">
               <div>
-                <p className="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Current CGPA</p>
+                <p className="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">{t("gpa.current.cgpa")}</p>
                 <p className="text-3xl font-bold text-[var(--foreground)]">{gpaResult.cgpa.toFixed(2)} <span className="text-sm font-normal text-[var(--muted-foreground)]">/ 4.00</span></p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -66,7 +68,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
                 </span>
                 <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-[var(--info-muted)] text-[var(--info)]">
                   <GraduationCap className="h-3 w-3 mr-1" />
-                  {gpaResult.totalEarnedCredits} credits earned
+                  {t("gpa.credits.earned.short", { credits: gpaResult.totalEarnedCredits })}
                 </span>
               </div>
             </div>
@@ -83,11 +85,11 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Earned Credits</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.earned.title")}</p>
             <BookOpen className="h-4 w-4 text-[var(--success)]" />
           </div>
           <p className="text-xl font-bold text-[var(--foreground)]">{gpaResult.totalEarnedCredits}</p>
-          <p className="text-xs text-[var(--muted-foreground)] mt-0.5">of 132 required</p>
+          <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{t("gpa.of.required")}</p>
         </motion.div>
 
         <motion.div
@@ -97,7 +99,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Remaining Credits</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.remaining.title")}</p>
             <Target className="h-4 w-4 text-[var(--warning)]" />
           </div>
           <p className="text-xl font-bold text-[var(--foreground)]">{remainingCredits}</p>
@@ -111,7 +113,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Highest Semester</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.highest.title")}</p>
             <TrendingUp className="h-4 w-4 text-[var(--success)]" />
           </div>
           {extremes.highest ? (
@@ -133,7 +135,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Lowest Semester</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.lowest.title")}</p>
             <TrendingDown className="h-4 w-4 text-[var(--danger)]" />
           </div>
           {extremes.lowest ? (
@@ -158,7 +160,7 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Failed Credits</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.failed.title")}</p>
             <AlertTriangle className={cn("h-4 w-4", gpaResult.totalFailedCredits > 0 ? "text-[var(--danger)]" : "text-[var(--muted-foreground)]")} />
           </div>
           <p className={cn(
@@ -179,12 +181,12 @@ export function GPADashboard({ courses }: GPADashboardProps) {
           className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-4"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-[var(--muted-foreground)]">Attempted Credits</p>
+            <p className="text-xs text-[var(--muted-foreground)]">{t("gpa.attempted.title")}</p>
             <BarChart3 className="h-4 w-4 text-[var(--primary)]" />
           </div>
           <p className="text-xl font-bold text-[var(--foreground)]">{gpaResult.totalCreditsAttempted}</p>
           <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-            including {gpaResult.totalFailedCredits} failed
+            {t("gpa.including.failed", { count: gpaResult.totalFailedCredits })}
           </p>
         </motion.div>
       </div>
@@ -192,13 +194,13 @@ export function GPADashboard({ courses }: GPADashboardProps) {
       {/* Graduation Progress */}
       <Card>
         <CardHeader>
-          <CardTitle>Graduation Progress</CardTitle>
+          <CardTitle>{t("gpa.graduation.progress.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm text-[var(--muted-foreground)]">
-                {gpaResult.totalEarnedCredits} earned / 132 required
+                {t("gpa.progress.label", { earned: gpaResult.totalEarnedCredits })}
               </span>
               <span className="text-sm font-medium text-[var(--foreground)]">
                 {graduationProgress}%
@@ -215,15 +217,15 @@ export function GPADashboard({ courses }: GPADashboardProps) {
             <div className="grid grid-cols-3 gap-3 text-center pt-2">
               <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--success-muted)]">
                 <p className="text-sm font-bold text-[var(--success)]">{gpaResult.totalEarnedCredits}</p>
-                <p className="text-[11px] text-[var(--muted-foreground)]">Earned</p>
+                <p className="text-[11px] text-[var(--muted-foreground)]">{t("gpa.earned.label")}</p>
               </div>
               <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--info-muted)]">
                 <p className="text-sm font-bold text-[var(--info)]">{gpaResult.totalCreditsAttempted - gpaResult.totalEarnedCredits}</p>
-                <p className="text-[11px] text-[var(--muted-foreground)]">In Progress</p>
+                <p className="text-[11px] text-[var(--muted-foreground)]">{t("gpa.in.progress.label")}</p>
               </div>
               <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--warning-muted)]">
                 <p className="text-sm font-bold text-[var(--warning)]">{remainingCredits}</p>
-                <p className="text-[11px] text-[var(--muted-foreground)]">Remaining</p>
+                <p className="text-[11px] text-[var(--muted-foreground)]">{t("gpa.remaining.label")}</p>
               </div>
             </div>
           </div>

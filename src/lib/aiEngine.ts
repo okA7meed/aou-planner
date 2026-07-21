@@ -74,6 +74,7 @@ export function processAIQuery(
 ): AIResponse {
   const ctx = buildContext(courses, semesters, mode, currentGPA, maxCredits);
   const q = query.toLowerCase().trim();
+  const isArabic = /[\u0600-\u06FF]/.test(query);
 
   // What should I register next semester?
   if (
@@ -169,6 +170,31 @@ export function processAIQuery(
   }
 
   // Default: general help
+  if (isArabic) {
+    return {
+      message: `مرحبًا! أنا مساعدك الأكاديمي الذكي. أستطيع مساعدتك في:
+
+📋 **توصيات المقررات** - "ما الذي يجب أن أختاره في الفصل القادم؟"
+🔒 **التحقق من المتطلبات السابقة** - "لماذا هذا المقرر مقفل؟"
+📊 **تحليل الصعوبة** - "ما هو أصعب مقرر؟"
+🎯 **التخطيط للتخرج** - "هل أستطيع التخرج خلال 4 فصول؟"
+⚡ **الخطة الأسرع** - "أظهر لي أسرع خطة لتخرج"
+📈 **تخطيط GPA** - "أظهر لي خطة GPA الأفضل"
+📚 **شرح المتطلبات السابقة** - "اشرح المتطلبات السابقة لأي مقرر"
+
+ما الذي تريد معرفته عن خطتك الدراسية؟`,
+      suggestions: [
+        "ما الذي يجب أن أختاره في الفصل القادم؟",
+        "ما هو أصعب مقرر؟",
+        "كم ساعة معتمدة تبقى لدي؟",
+        "هل أستطيع التخرج خلال 4 فصول؟",
+        "أظهر لي أسرع خطة لتخرج",
+        "اشرح المتطلبات السابقة لـ M251",
+        "ما هو وضع GPA الحالي؟",
+      ],
+    };
+  }
+
   return {
     message: `Hello! I'm your AI Academic Assistant. I can help you with:
 

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot, User, Send, Sparkles, MessageCircle } from "lucide-react";
+import { Bot, User, Send, Sparkles, MessageCircle, BrainCircuit } from "lucide-react";
 import { useCourseStore } from "@/store/useCourseStore";
 import { processAIQuery, AIResponse } from "@/lib/aiEngine";
 import { cn } from "@/lib/utils";
@@ -148,13 +148,29 @@ export default function AIAdvisorPage() {
   return (
     <div className="min-h-screen bg-[var(--background)]">
       <main className="mx-auto max-w-4xl px-4 sm:px-6 py-6 h-[calc(100vh-3rem)] flex flex-col">
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex items-center gap-2 mb-4">
           <Bot className="h-5 w-5 text-[var(--primary)]" />
           <h1 className="text-xl font-semibold text-[var(--foreground)]">{t("aiadvisor.header")}</h1>
         </div>
 
+        <div className="mb-4 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--primary)]/15 bg-gradient-to-br from-[var(--primary)]/10 via-[var(--card)] to-[var(--success)]/10">
+          <div className="p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--card)] shadow-sm">
+                <BrainCircuit className="h-5 w-5 text-[var(--primary)]" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[var(--foreground)]">Your academic co-pilot</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                  Ask about your next semester, prerequisite locks, graduation timing, or GPA strategy and get a contextual answer instantly.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Chat Container */}
-        <div className="flex-1 flex flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+        <div className="flex-1 flex flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-xl overflow-hidden shadow-[var(--shadow-card)]">
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
@@ -186,7 +202,7 @@ export default function AIAdvisorPage() {
 
                   <div
                     className={cn(
-                      "max-w-[80%] rounded-2xl p-4",
+                      "max-w-[80%] rounded-2xl p-4 shadow-sm",
                       msg.role === "user"
                         ? "bg-[var(--primary)] text-[var(--primary-foreground)] rounded-tr-md"
                         : "bg-[var(--muted)] text-[var(--foreground)] rounded-tl-md"

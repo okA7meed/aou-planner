@@ -35,6 +35,7 @@ import {
   downloadFile,
 } from "@/lib/exportUtils";
 import { toast } from "sonner";
+import { useLanguage } from "@/lib/language-provider";
 
 export default function RoadmapPage() {
   const {
@@ -59,6 +60,7 @@ export default function RoadmapPage() {
     getHardestRemainingCourse,
     validateCurrentPlan,
   } = useCourseStore();
+  const { t } = useLanguage();
 
   const stats = useMemo(() => getStats(), [getStats]);
   const gpaInfo = useMemo(() => getGPAInfo(), [getGPAInfo]);
@@ -72,9 +74,9 @@ export default function RoadmapPage() {
   const handleGenerate = useCallback(() => {
     const result = generateRoadmap();
     if (result.length > 0) {
-      toast.success(`Roadmap generated: ${result.length} semesters`);
+      toast.success(t("roadmap.generated.success", { count: result.length }));
     } else {
-      toast.error("Could not generate roadmap. Check your course data.");
+      toast.error(t("roadmap.generated.error"));
     }
   }, [generateRoadmap]);
 
@@ -112,7 +114,7 @@ export default function RoadmapPage() {
       });
 
       setGeneratedSemesters(newSemesters);
-      toast.success(`Moved ${courseCode}`);
+      toast.success(t("roadmap.moved.course", { code: courseCode }));
     },
     [generatedSemesters, setGeneratedSemesters]
   );
@@ -122,9 +124,9 @@ export default function RoadmapPage() {
     const result = validateCurrentPlan();
     setValidationResult(result);
     if (result.valid) {
-      toast.success("Plan is valid! ✅");
+      toast.success(t("roadmap.valid.success"));
     } else {
-      toast.error(`Found ${result.errors.length} issue(s)`);
+      toast.error(t("roadmap.valid.error", { count: result.errors.length }));
     }
   }, [validateCurrentPlan]);
 
@@ -132,18 +134,18 @@ export default function RoadmapPage() {
   const handleExportJSON = useCallback(() => {
     const json = exportToJSON(courses, generatedSemesters, achievements, currentGPA);
     downloadFile(json, "aou-roadmap.json", "application/json");
-    toast.success("Roadmap exported as JSON");
+    toast.success(t("roadmap.exported.json"));
   }, [courses, generatedSemesters, achievements, currentGPA]);
 
   const handleExportCSV = useCallback(() => {
     const csv = exportToCSV(courses);
     downloadFile(csv, "aou-courses.csv", "text/csv");
-    toast.success("Courses exported as CSV");
+    toast.success(t("roadmap.exported.csv"));
   }, [courses]);
 
   const handleExportPrint = useCallback(() => {
     exportToPDF(courses, generatedSemesters, stats);
-    toast.success("Print-friendly version downloaded");
+    toast.success(t("roadmap.exported.print"));
   }, [courses, generatedSemesters, stats]);
 
   const estimateData = graduationPrediction;
@@ -160,13 +162,13 @@ export default function RoadmapPage() {
                 className="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back to Planner
+                {t("roadmap.back")}
               </Link>
               <div className="w-px h-5 bg-gray-200 dark:bg-gray-700" />
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-blue-500" />
                 <h1 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Smart Roadmap
+                  {t("roadmap.title")}
                 </h1>
               </div>
             </div>
@@ -174,15 +176,15 @@ export default function RoadmapPage() {
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={handleExportJSON}>
                 <Download className="h-4 w-4 mr-1" />
-                JSON
+                {t("roadmap.export.json")}
               </Button>
               <Button variant="ghost" size="sm" onClick={handleExportCSV}>
                 <FileDown className="h-4 w-4 mr-1" />
-                CSV
+                {t("roadmap.export.csv")}
               </Button>
               <Button variant="ghost" size="sm" onClick={handleExportPrint}>
                 <FileDown className="h-4 w-4 mr-1" />
-                Print
+                {t("roadmap.export.print")}
               </Button>
             </div>
           </div>
@@ -190,10 +192,10 @@ export default function RoadmapPage() {
           {/* Tabs */}
           <div className="flex gap-1 pb-1">
             {[
-              { id: "roadmap" as const, label: "Roadmap", icon: Wand2 },
-              { id: "timeline" as const, label: "Timeline", icon: BarChart3 },
-              { id: "graph" as const, label: "Dependency Graph", icon: GraduationCap },
-              { id: "achievements" as const, label: "Achievements", icon: Sparkles },
+              { id: "roadmap" as const, label: t("roadmap.tab.roadmap"), icon: Wand2 },
+              { id: "timeline" as const, label: t("roadmap.tab.timeline"), icon: BarChart3 },
+              { id: "graph" as const, label: t("roadmap.tab.graph"), icon: GraduationCap },
+              { id: "achievements" as const, label: t("roadmap.tab.achievements"), icon: Sparkles },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -225,7 +227,7 @@ export default function RoadmapPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Wand2 className="h-5 w-5 text-blue-500" />
-              Generation Settings
+              {t("roadmap.generation.settings")}
             </h2>
             <div className="flex items-center gap-2">
               <Button
@@ -235,11 +237,11 @@ export default function RoadmapPage() {
                 className="text-xs"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-                Validate
+                {t("roadmap.validate")}
               </Button>
               <Button size="sm" onClick={handleGenerate}>
                 <Sparkles className="h-4 w-4 mr-1" />
-                Generate Roadmap
+                {t("roadmap.generate.button")}
               </Button>
             </div>
           </div>
@@ -263,7 +265,7 @@ export default function RoadmapPage() {
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle className="h-4 w-4 text-red-500" />
               <span className="text-sm font-medium text-red-700 dark:text-red-400">
-                Validation Issues Found
+                {t("roadmap.validation.issues.title")}
               </span>
             </div>
             <ul className="space-y-1">
@@ -319,12 +321,10 @@ export default function RoadmapPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                 <Wand2 className="h-5 w-5 text-blue-500" />
-                Generated Study Plan
+                {t("roadmap.study.plan.title")}
                 {generatedSemesters.length > 0 && (
                   <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                    ({generatedSemesters.length} semesters ·{" "}
-                    {generatedSemesters.reduce((s, sem) => s + sem.totalHours, 0)}{" "}
-                    total hrs)
+                    {t("roadmap.semester.count", { count: generatedSemesters.length, hours: generatedSemesters.reduce((s, sem) => s + sem.totalHours, 0) })}
                   </span>
                 )}
               </h2>
@@ -348,15 +348,14 @@ export default function RoadmapPage() {
                       <Wand2 className="h-8 w-8 text-white" />
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                      Ready to Plan Your Path?
+                      {t("roadmap.ready.title.empty")}
                     </h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400 text-center max-w-md mb-4">
-                      Configure your preferences above and click "Generate Roadmap" 
-                      to get an intelligent study plan tailored to your goals.
+                      {t("roadmap.ready.desc.empty")}
                     </p>
                     <Button onClick={handleGenerate}>
                       <Sparkles className="h-4 w-4 mr-1" />
-                      Generate Roadmap
+                      {t("roadmap.generate.empty.button")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -368,7 +367,7 @@ export default function RoadmapPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                 <BarChart3 className="h-5 w-5 text-blue-500" />
-                Academic Timeline
+                {t("roadmap.timeline.title")}
               </h2>
               {generatedSemesters.length > 0 ? (
                 <Card>
@@ -380,7 +379,7 @@ export default function RoadmapPage() {
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center py-16">
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      Generate a roadmap first to see your timeline
+                      {t("roadmap.timeline.empty")}
                     </p>
                   </CardContent>
                 </Card>
@@ -392,7 +391,7 @@ export default function RoadmapPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                 <GraduationCap className="h-5 w-5 text-blue-500" />
-                Prerequisite Dependency Graph
+                {t("roadmap.graph.title")}
               </h2>
               <DependencyGraph courses={courses} />
             </div>
@@ -402,7 +401,7 @@ export default function RoadmapPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                 <Sparkles className="h-5 w-5 text-blue-500" />
-                Achievements &amp; Badges
+                {t("roadmap.achievements.title")}
               </h2>
               <AchievementCards achievements={achievements} />
             </div>

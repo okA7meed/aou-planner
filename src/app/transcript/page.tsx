@@ -6,7 +6,6 @@ import { ScrollText, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useCourseStore } from "@/store/useCourseStore";
 import { TranscriptView } from "@/components/gpa/TranscriptView";
-import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 
 import { useLanguage } from "@/lib/language-provider";
@@ -15,20 +14,11 @@ export default function TranscriptPage() {
   const { t } = useLanguage();
   const {
     courses,
-    resetCourses,
-    importCourses,
-    exportCourses,
     loaded,
   } = useCourseStore();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
-      <Header
-        onReset={resetCourses}
-        onImport={importCourses}
-        onExport={exportCourses}
-      />
-
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

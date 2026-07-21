@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -41,6 +41,19 @@ const navItems = [
 export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
   const { t, isRTL } = useLanguage();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onMobileClose();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen, onMobileClose]);
 
   const isActive = useCallback(
     (href: string) => {
@@ -152,9 +165,9 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       <motion.div
         initial={false}
         animate={{ x: mobileOpen ? 0 : isRTL ? "100%" : "-100%" }}
-        transition={{ type: "spring", stiffness: 280, damping: 30 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className={cn(
-          "fixed top-0 bottom-0 z-50 w-[86vw] max-w-[280px] border-[var(--sidebar-border)] bg-[var(--sidebar)] shadow-[0_24px_60px_-24px_rgba(15,23,42,0.32)] backdrop-blur-xl lg:hidden",
+          "fixed top-0 bottom-0 z-50 w-[86vw] max-w-[320px] border-[var(--sidebar-border)] bg-[var(--sidebar)] shadow-[0_24px_60px_-24px_rgba(15,23,42,0.32)] backdrop-blur-xl lg:hidden",
           isRTL ? "right-0 border-l" : "left-0 border-r"
         )}
       >
@@ -174,7 +187,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
             </div>
             <button
               onClick={onMobileClose}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--sidebar-muted-foreground)] transition-colors hover:bg-[var(--sidebar-muted)] hover:text-[var(--sidebar-foreground)]"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--sidebar-muted-foreground)] transition-colors hover:bg-[var(--sidebar-muted)] hover:text-[var(--sidebar-foreground)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -192,7 +205,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                     href={item.href}
                     onClick={onMobileClose}
                     className={cn(
-                      "flex items-center rounded-2xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                      "flex items-center rounded-2xl px-3 py-2.75 text-sm font-medium transition-all duration-200",
                       isRTL ? "flex-row-reverse" : "flex-row",
                       active
                         ? "bg-[var(--primary-muted)] text-[var(--primary)]"

@@ -3,6 +3,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
+import { Header } from "./Header";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/language-provider";
 import { SidebarProvider, useSidebar } from "./sidebar-context";
@@ -80,7 +81,8 @@ function AppShellContent({ children }: AppShellProps) {
               : "lg:pl-[var(--sidebar-width)]"
         )}
       >
-        {children}
+        <Header />
+        <div className="flex-1">{children}</div>
       </main>
     </div>
   );

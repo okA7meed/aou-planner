@@ -7,6 +7,7 @@ import { Course } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/language-provider";
 import {
   calculateAouGpa,
   calculateSemesterGpa,
@@ -23,6 +24,7 @@ interface TranscriptViewProps {
 }
 
 export function TranscriptView({ courses }: TranscriptViewProps) {
+  const { t } = useLanguage();
   const printRef = useRef<HTMLDivElement>(null);
   const gpaResult = useMemo(() => calculateAouGpa(courses), [courses]);
   const classification = useMemo(() => getAouClassification(gpaResult.cgpa), [gpaResult.cgpa]);
@@ -54,7 +56,7 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
 
   const handleDownload = () => {
     // Basic CSV export of transcript
-    const headers = ["Course Code", "Course Name", "Credit Hours", "Numeric Grade", "Letter Grade", "GPA Points", "Status", "Semester"];
+    const headers = [t("transcript.code"), t("transcript.course"), t("courses.credit.hours"), t("courses.numeric.grade"), t("courses.letter.grade"), t("courses.gpa.points"), t("transcript.status"), t("transcript.semester.gpa")];
     const rows: string[][] = [];
 
     semesters.forEach((sem) => {
@@ -73,7 +75,7 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
           course.aouNumericGrade !== undefined ? String(course.aouNumericGrade) : "-",
           letterGrade || "-",
           gpaPoints !== undefined ? gpaPoints.toFixed(2) : "-",
-          isRetaken ? "Retaken" : course.status,
+          isRetaken ? t("common.retake") : course.status,
           sem.label,
         ]);
       });
@@ -81,10 +83,10 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
 
     // Add summary
     rows.push([]);
-    rows.push(["CGPA", gpaResult.cgpa.toFixed(2)]);
-    rows.push(["Classification", classification.label]);
-    rows.push(["Total Earned Credits", String(gpaResult.totalEarnedCredits)]);
-    rows.push(["Total Attempted Credits", String(gpaResult.totalCreditsAttempted)]);
+    rows.push([t("transcript.cgpa"), gpaResult.cgpa.toFixed(2)]);
+    rows.push([t("transcript.classification"), classification.label]);
+    rows.push([t("transcript.total.earned"), String(gpaResult.totalEarnedCredits)]);
+    rows.push([t("transcript.total.attempted") || "Total Attempted Credits", String(gpaResult.totalCreditsAttempted)]);
 
     const csv = [headers, ...rows].map((row) => row.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -102,11 +104,11 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
       <div className="flex justify-end gap-2 print:hidden">
         <Button variant="outline" size="sm" onClick={handlePrint}>
           <Printer className="h-4 w-4 mr-1.5" />
-          Print
+          {t("transcript.print")}
         </Button>
         <Button variant="outline" size="sm" onClick={handleDownload}>
           <Download className="h-4 w-4 mr-1.5" />
-          CSV
+          {t("transcript.csv")}
         </Button>
       </div>
 
@@ -117,20 +119,20 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
       >
         {/* Transcript Header */}
         <div className="p-6 border-b border-gray-200 dark:border-gray-700 text-center">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Academic Transcript</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t("transcript.title")}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Arab Open University - Computer Science Program
+            {t("transprint.subtitle")}
           </p>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 bg-gray-50/50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">CGPA</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("transcript.cgpa")}</p>
             <p className="text-xl font-bold text-gray-900 dark:text-white">{gpaResult.cgpa.toFixed(2)}</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Classification</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("transcript.classification")}</p>
             <span className={cn(
               "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border",
               getClassificationColor(classification.color)
@@ -139,11 +141,11 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
             </span>
           </div>
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Earned Credits</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("transcript.earned")}</p>
             <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{gpaResult.totalEarnedCredits}</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Remaining Credits</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("transcript.remaining")}</p>
             <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
               {Math.max(0, 132 - gpaResult.totalEarnedCredits)}
             </p>
@@ -171,13 +173,13 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-gray-700">
-                        <th className="text-left py-2 px-2 font-medium text-gray-500 dark:text-gray-400">Code</th>
-                        <th className="text-left py-2 px-2 font-medium text-gray-500 dark:text-gray-400">Course</th>
-                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">CH</th>
-                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">Grade</th>
-                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">Letter</th>
-                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">GPA Pts</th>
-                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">Status</th>
+                        <th className="text-left py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.code")}</th>
+                        <th className="text-left py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.course")}</th>
+                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.ch")}</th>
+                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.grade")}</th>
+                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.letter")}</th>
+                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.gpa.pts")}</th>
+                        <th className="text-center py-2 px-2 font-medium text-gray-500 dark:text-gray-400">{t("transcript.status")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -231,11 +233,11 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
                             </td>
                             <td className="py-2 px-2 text-center">
                               {isRetaken ? (
-                                <Badge variant="warning">Retaken</Badge>
+                                <Badge variant="warning">{t("common.retake")}</Badge>
                               ) : isFailed ? (
-                                <Badge variant="destructive">Failed</Badge>
+                                <Badge variant="destructive">{t("common.failed.badge")}</Badge>
                               ) : course.status === "Completed" ? (
-                                <Badge variant="success">Passed</Badge>
+                                <Badge variant="success">{t("common.passed")}</Badge>
                               ) : (
                                 <Badge variant="outline">{course.status}</Badge>
                               )}
@@ -246,7 +248,7 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
                     </tbody>
                     <tfoot>
                       <tr className="bg-gray-50 dark:bg-gray-700/50">
-                        <td colSpan={2} className="py-2 px-2 font-semibold text-gray-900 dark:text-white">Semester GPA</td>
+                        <td colSpan={2} className="py-2 px-2 font-semibold text-gray-900 dark:text-white">{t("transcript.semester.gpa")}</td>
                         <td className="py-2 px-2 text-center font-semibold text-gray-900 dark:text-white">
                           {semGpa.totalCredits}
                         </td>
@@ -269,15 +271,15 @@ export function TranscriptView({ courses }: TranscriptViewProps) {
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6 mt-8">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-                <p className="text-xs text-gray-500 dark:text-gray-400">Overall CGPA</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{t("transcript.overall.cgpa")}</p>
                 <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{gpaResult.cgpa.toFixed(2)}</p>
               </div>
               <div className="text-center p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
-                <p className="text-xs text-gray-500 dark:text-gray-400">Total Earned Credits</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{t("transcript.total.earned")}</p>
                 <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{gpaResult.totalEarnedCredits}</p>
               </div>
               <div className="text-center p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20">
-                <p className="text-xs text-gray-500 dark:text-gray-400">Remaining Credits</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{t("transcript.remaining.credits")}</p>
                 <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
                   {Math.max(0, 132 - gpaResult.totalEarnedCredits)}
                 </p>

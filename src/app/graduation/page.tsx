@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { CalendarCheck, GraduationCap, Target, BookOpen, TrendingUp, Award, Clock } from "lucide-react";
 import { useCourseStore } from "@/store/useCourseStore";
-import { Header } from "@/components/layout/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -14,9 +13,6 @@ export default function GraduationPage() {
   const { t, isRTL } = useLanguage();
   const {
     courses,
-    resetCourses,
-    importCourses,
-    exportCourses,
     getStats,
     getGraduationPrediction,
     generatedSemesters,
@@ -46,12 +42,6 @@ export default function GraduationPage() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <Header
-        onReset={resetCourses}
-        onImport={importCourses}
-        onExport={exportCourses}
-      />
-
       <main className="mx-auto max-w-4xl px-4 sm:px-6 py-6 space-y-6">
         <div className="flex items-center gap-2 mb-6">
           <CalendarCheck className="h-5 w-5 text-[var(--primary)]" />
@@ -66,22 +56,22 @@ export default function GraduationPage() {
                 <GraduationCap className="h-8 w-8 text-[var(--primary)]" />
               </div>
               <div className="flex-1">
-                <p className="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Estimated Graduation</p>
+              <p className="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wide">{t("graduation.estimated")}</p>
                 <p className="text-2xl font-semibold text-[var(--foreground)] mt-1">{formatGraduationDate()}</p>
                 <div className="flex items-center gap-4 mt-2 text-sm text-[var(--muted-foreground)]">
                   <span className="flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5" />
-                    ~{estimatedSemesters} semesters remaining
+                    {t("graduation.semesters.remaining", { count: estimatedSemesters })}
                   </span>
                   <span className="flex items-center gap-1">
                     <BookOpen className="h-3.5 w-3.5" />
-                    {stats.remainingHours} hours to complete
+                    {t("graduation.hours.to.complete", { hours: stats.remainingHours })}
                   </span>
                 </div>
               </div>
               <div className="text-center">
                 <p className="text-3xl font-bold text-[var(--foreground)]">{stats.progressPercentage}%</p>
-                <p className="text-xs text-[var(--muted-foreground)]">Overall Progress</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.overall.progress")}</p>
               </div>
             </div>
           </CardContent>
@@ -92,41 +82,41 @@ export default function GraduationPage() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[var(--muted-foreground)]">Completed Hours</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.completed.hours")}</p>
                 <BookOpen className="h-4 w-4 text-[var(--success)]" />
               </div>
               <p className="text-xl font-semibold text-[var(--foreground)]">{stats.completedHours}</p>
-              <p className="text-xs text-[var(--muted-foreground)]">of {stats.totalHours}</p>
+              <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.of.total", { total: stats.totalHours })}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[var(--muted-foreground)]">Remaining Hours</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.remaining.hours")}</p>
                 <Target className="h-4 w-4 text-[var(--warning)]" />
               </div>
               <p className="text-xl font-semibold text-[var(--foreground)]">{stats.remainingHours}</p>
-              <p className="text-xs text-[var(--muted-foreground)]">to graduate</p>
+              <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.to.graduate")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[var(--muted-foreground)]">Courses Left</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.courses.left")}</p>
                 <BookOpen className="h-4 w-4 text-[var(--info)]" />
               </div>
               <p className="text-xl font-semibold text-[var(--foreground)]">{stats.remainingCourses}</p>
-              <p className="text-xs text-[var(--muted-foreground)]">not started</p>
+              <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.not.started")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs text-[var(--muted-foreground)]">Current GPA</p>
+                <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.current.gpa")}</p>
                 <Award className="h-4 w-4 text-[var(--primary)]" />
               </div>
               <p className="text-xl font-semibold text-[var(--foreground)]">{currentGPA.toFixed(2)}</p>
-              <p className="text-xs text-[var(--muted-foreground)]">CGPA</p>
+              <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.cgpa")}</p>
             </CardContent>
           </Card>
         </div>
@@ -134,12 +124,12 @@ export default function GraduationPage() {
         {/* Graduation Progress Bar */}
         <Card>
           <CardHeader>
-            <CardTitle>Graduation Progress</CardTitle>
+            <CardTitle>{t("graduation.credit.completion")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[var(--muted-foreground)]">Credit Completion</span>
+                <span className="text-[var(--muted-foreground)]">{t("graduation.credit.completion")}</span>
                 <span className="font-medium text-[var(--foreground)]">{stats.progressPercentage}%</span>
               </div>
               <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
@@ -151,19 +141,19 @@ export default function GraduationPage() {
               <div className="flex justify-between text-sm">
                 <div className="text-center">
                   <p className="font-semibold text-[var(--foreground)]">{stats.completedHours}</p>
-                  <p className="text-xs text-[var(--muted-foreground)]">Earned</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.earned")}</p>
                 </div>
                 <div className="text-center">
                   <p className="font-semibold text-[var(--foreground)]">{stats.registeredHours}</p>
-                  <p className="text-xs text-[var(--muted-foreground)]">In Progress</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.in.progress")}</p>
                 </div>
                 <div className="text-center">
                   <p className="font-semibold text-[var(--foreground)]">{stats.remainingHours}</p>
-                  <p className="text-xs text-[var(--muted-foreground)]">Remaining</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.remaining")}</p>
                 </div>
                 <div className="text-center">
                   <p className="font-semibold text-[var(--foreground)]">{stats.totalHours}</p>
-                  <p className="text-xs text-[var(--muted-foreground)]">Total</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{t("graduation.total")}</p>
                 </div>
               </div>
             </div>
@@ -174,7 +164,7 @@ export default function GraduationPage() {
         {remainingCourses.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle>Remaining Courses ({remainingCourses.length})</CardTitle>
+              <CardTitle>{t("graduation.remaining.courses.title", { count: remainingCourses.length })}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-1">
@@ -187,12 +177,12 @@ export default function GraduationPage() {
                       <span className="text-sm font-medium text-[var(--foreground)]">{course.code}</span>
                       <span className="text-sm text-[var(--muted-foreground)] ml-2">{course.name}</span>
                     </div>
-                    <span className="text-xs text-[var(--muted-foreground)]">{course.hours} hrs</span>
+                    <span className="text-xs text-[var(--muted-foreground)]">{course.hours} {t("common.hours")}</span>
                   </div>
                 ))}
                 {remainingCourses.length > 10 && (
                   <Link href="/courses" className="block text-center text-sm text-[var(--primary)] pt-2">
-                    View all {remainingCourses.length} remaining courses
+                    {t("graduation.view.all", { count: remainingCourses.length })}
                   </Link>
                 )}
               </div>
@@ -204,7 +194,7 @@ export default function GraduationPage() {
         <div className="text-center py-4">
           <Link href="/roadmap">
             <Button className="bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-              View Smart Roadmap
+              {t("graduation.view.roadmap")}
               <TrendingUp className="h-4 w-4 ml-2" />
             </Button>
           </Link>

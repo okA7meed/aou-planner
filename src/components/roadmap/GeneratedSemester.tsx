@@ -13,6 +13,7 @@ import { GeneratedSemester as GeneratedSemesterType, Course } from "@/types/cour
 import { cn } from "@/lib/utils";
 import { DifficultyBadge } from "@/components/ui/badge";
 import { DIFFICULTY_COLORS } from "@/lib/roadmapEngine";
+import { useLanguage } from "@/lib/language-provider";
 
 interface GeneratedSemesterProps {
   semester: GeneratedSemesterType;
@@ -29,6 +30,7 @@ export function GeneratedSemesterCard({
 }: GeneratedSemesterProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [dragOver, setDragOver] = useState(false);
+  const { t } = useLanguage();
 
   const completedInSemester = semester.courses.filter((c) =>
     allCourses.find((ac) => ac.code === c.code && ac.status === "Completed")
@@ -101,14 +103,14 @@ export function GeneratedSemesterCard({
             <div className="flex items-center gap-3 mt-0.5">
               <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                 <Clock className="h-3 w-3" />
-                {semester.totalHours} hrs
+                {semester.totalHours} {t("semester.hours")}
               </span>
               <span className={cn("flex items-center gap-1 text-xs", difficultyColor.replace("bg-", "text-"))}>
                 <span className={cn("h-2 w-2 rounded-full", difficultyColor)} />
                 {semester.difficultyLabel}
               </span>
               <span className="text-xs text-gray-400">
-                {completionPct}% complete
+                {t("semester.complete.percent", { pct: completionPct })}
               </span>
             </div>
           </div>
@@ -179,7 +181,7 @@ export function GeneratedSemesterCard({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs text-gray-400">{course.hours}h</span>
+                      <span className="text-xs text-gray-400">{course.hours}{t("common.hours")}</span>
                       <DifficultyBadge difficulty={course.difficulty} />
                     </div>
                   </div>
@@ -190,13 +192,13 @@ export function GeneratedSemesterCard({
               <div className="flex items-center justify-between pt-2 mt-2 border-t border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
                   <Clock className="h-4 w-4" />
-                  Total: {semester.totalHours} hrs
+                  {t("semester.total.hours", { hours: semester.totalHours })}
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-400">
                   <span
                     className={cn("h-2 w-2 rounded-full", difficultyColor)}
                   />
-                  Avg Difficulty: {semester.averageDifficulty.toFixed(1)}
+                  {t("semester.avg.difficulty", { avg: semester.averageDifficulty.toFixed(1) })}
                 </div>
               </div>
 

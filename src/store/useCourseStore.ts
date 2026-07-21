@@ -241,28 +241,112 @@ export function useCourseStore() {
     };
   }, [courses, targetGPA]);
 
+  const rebuildRoadmapForCourses = useCallback(
+    (nextCourses: Course[]) => {
+      const completed = nextCourses.filter((c) => c.status === "Completed");
+      const registered = nextCourses.filter((c) => c.status === "Registered");
+      const failed = nextCourses.filter((c) => c.status === "Failed");
+      const currentYear = getCurrentAcademicYear();
+      const currentSem = getCurrentSemester();
+
+      const semesters = generateSemesters(
+        roadmapMode,
+        nextCourses,
+        completed,
+        registered,
+        failed,
+        maxCredits,
+        includeSummer,
+        currentYear,
+        currentSem
+      );
+
+      const { cgpa } = calculateAouGpa(nextCourses);
+      const nextCurrentGPA = parseFloat(cgpa.toFixed(2));
+
+      setGeneratedSemesters(semesters);
+      setCurrentGPA(nextCurrentGPA);
+
+      saveRoadmap({
+        mode: roadmapMode,
+        maxCredits,
+        includeSummer,
+        currentGPA: nextCurrentGPA,
+        targetGPA,
+        semesters,
+        achievements,
+      });
+
+      return nextCurrentGPA;
+    },
+    [roadmapMode, maxCredits, includeSummer, targetGPA, achievements]
+  );
+
+  const applyCourseChanges = useCallback(
+    (updater: (prev: Course[]) => Course[]) => {
+      setCourses((prev) => {
+        const next = updater(prev);
+        saveCourses(next);
+        rebuildRoadmapForCourses(next);
+        return next;
+      });
+    },
+    [rebuildRoadmapForCourses]
+  );
+
   // --- Course updates ---
   const updateCourse = useCallback(
     (code: string, updates: Partial<Course>) => {
-      setCourses((prev) => {
-        const updated = prev.map((c) =>
-          c.code === code ? { ...c, ...updates } : c
+      applyCourseChanges((prev) =>
+        prev.map((c) => (c.code === code ? { ...c, ...updates } : c))
+      );
+    },
+    [applyCourseChanges]
+  );
+
+  const addCourse = useCallback(
+    (course: Course) => {
+      applyCourseChanges((prev) => {
+        const normalizedCode = course.code.trim().toUpperCase();
+        const exists = prev.some(
+          (c) => c.code.toLowerCase() === normalizedCode.toLowerCase()
         );
-        // Auto-update currentGPA on grade changes
-        if (
-          updates.aouNumericGrade !== undefined ||
-          updates.aouLetterGrade !== undefined ||
-          updates.gpaValue !== undefined ||
-          updates.status === "Completed" ||
-          updates.status === "Failed"
-        ) {
-          const { cgpa } = calculateAouGpa(updated);
-          setCurrentGPA(parseFloat(cgpa.toFixed(2)));
+
+        if (exists) {
+          toast.error(`${normalizedCode} already exists`);
+          return prev;
         }
-        return updated;
+
+        return [...prev, { ...course, code: normalizedCode }];
       });
     },
-    []
+    [applyCourseChanges]
+  );
+
+  const deleteCourse = useCallback(
+    (code: string) => {
+      applyCourseChanges((prev) => prev.filter((c) => c.code !== code));
+    },
+    [applyCourseChanges]
+  );
+
+  const replaceCourse = useCallback(
+    (code: string, replacement: Course) => {
+      applyCourseChanges((prev) => {
+        const normalizedCode = replacement.code.trim().toUpperCase();
+        const hasDuplicate = prev.some(
+          (c) => c.code.toLowerCase() === normalizedCode.toLowerCase() && c.code !== code
+        );
+
+        if (hasDuplicate) {
+          toast.error(`${normalizedCode} already exists`);
+          return prev;
+        }
+
+        return [...prev.filter((c) => c.code !== code), { ...replacement, code: normalizedCode }];
+      });
+    },
+    [applyCourseChanges]
   );
 
   // --- Roadmap Generation ---
@@ -488,6 +572,9 @@ export function useCourseStore() {
     // Course actions
     setCourses,
     updateCourse,
+    addCourse,
+    deleteCourse,
+    replaceCourse,
     resetCourses,
     importCourses,
     exportCourses,

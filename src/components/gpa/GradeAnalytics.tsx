@@ -20,6 +20,7 @@ import {
 } from "recharts";
 import { Course } from "@/types/course";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/lib/language-provider";
 import {
   getGradeDistribution,
   getGpaTimeline,
@@ -42,6 +43,7 @@ const GRADE_COLORS: Record<string, string> = {
 };
 
 export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
+  const { t } = useLanguage();
   const gradeDistribution = useMemo(() => getGradeDistribution(courses), [courses]);
   const gpaTimeline = useMemo(() => getGpaTimeline(courses), [courses]);
   const semesterGpas = useMemo(() => getAllSemesterGpas(courses), [courses]);
@@ -64,7 +66,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
       {/* Grade Distribution Pie Chart */}
       <Card className="md:col-span-1">
         <CardHeader>
-          <CardTitle className="text-base">Grade Distribution</CardTitle>
+          <CardTitle className="text-base">{t("analytics.grade.distribution")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -108,7 +110,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
       {/* GPA Progress by Semester */}
       <Card className="md:col-span-2">
         <CardHeader>
-          <CardTitle className="text-base">CGPA Growth Timeline</CardTitle>
+          <CardTitle className="text-base">{t("analytics.cgpa.timeline")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -147,7 +149,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
                   stroke="#3b82f6"
                   strokeWidth={2}
                   fill="url(#gpaGradient)"
-                  name="CGPA"
+                  name={t("dashboard.current.cgpa")}
                   dot={{ r: 4, fill: "#3b82f6" }}
                 />
                 <Area
@@ -157,7 +159,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
                   strokeWidth={2}
                   strokeDasharray="4 4"
                   fill="none"
-                  name="Semester GPA"
+                  name={t("gpa.semester.gpa")}
                   dot={{ r: 3, fill: "#8b5cf6" }}
                 />
               </AreaChart>
@@ -169,7 +171,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
       {/* Semester GPA Bar Chart */}
       <Card className="md:col-span-1">
         <CardHeader>
-          <CardTitle className="text-base">GPA by Semester</CardTitle>
+          <CardTitle className="text-base">{t("analytics.gpa.by.semester")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -197,7 +199,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
                   }}
                 />
-                <Bar dataKey="semesterGpa" name="Semester GPA" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="semesterGpa" name={t("gpa.semester.gpa")} radius={[4, 4, 0, 0]}>
                   {gpaTimeline.map((entry, index) => {
                     const color = entry.semesterGpa >= 3.0 ? "#10b981" : entry.semesterGpa >= 2.0 ? "#f59e0b" : "#ef4444";
                     return <Cell key={`cell-${index}`} fill={color} />;
@@ -212,7 +214,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
       {/* Credits Earned Per Semester */}
       <Card className="md:col-span-2">
         <CardHeader>
-          <CardTitle className="text-base">Credits Earned Per Semester</CardTitle>
+          <CardTitle className="text-base">{t("analytics.credits.per.semester")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -239,7 +241,7 @@ export function GradeAnalytics({ courses }: GradeAnalyticsProps) {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
                   }}
                 />
-                <Bar dataKey="earnedCredits" name="Earned Credits" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="earnedCredits" name={t("gpa.earned.credits")} radius={[4, 4, 0, 0]}>
                   {gpaTimeline.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}

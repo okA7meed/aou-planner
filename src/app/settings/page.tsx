@@ -3,7 +3,6 @@
 import { Settings, Sun, Moon, Globe, Award, BookOpen } from "lucide-react";
 import { useTheme } from "@/lib/theme-provider";
 import { useLanguage } from "@/lib/language-provider";
-import { Header } from "@/components/layout/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useCourseStore } from "@/store/useCourseStore";
@@ -23,8 +22,6 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <Header onReset={() => {}} onImport={() => {}} onExport={() => []} />
-
       <main className="mx-auto max-w-3xl px-4 sm:px-6 py-6 space-y-6">
         <div className="flex items-center gap-2 mb-6">
           <Settings className="h-5 w-5 text-[var(--primary)]" />

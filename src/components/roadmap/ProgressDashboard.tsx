@@ -34,6 +34,8 @@ interface ProgressDashboardProps {
   } | null;
 }
 
+import { useLanguage } from "@/lib/language-provider";
+
 export function ProgressDashboard({
   courses,
   semesters,
@@ -42,6 +44,7 @@ export function ProgressDashboard({
   hardestRemaining,
   graduationPrediction,
 }: ProgressDashboardProps) {
+  const { t } = useLanguage();
   const registeredCourses = useMemo(
     () => courses.filter((c) => c.status === "Registered"),
     [courses]
@@ -79,70 +82,70 @@ export function ProgressDashboard({
 
   const widgets = [
     {
-      title: "Today's Progress",
+      titleKey: "progress.todays.progress",
       value: `${stats.progressPercentage}%`,
-      subtitle: `${stats.completedCourses}/${stats.totalCourses} courses`,
+      subtitle: t("progress.courses.detail", { count: stats.completedCourses, hours: stats.totalCourses }),
       icon: TrendingUp,
       color: "from-blue-500 to-indigo-500",
     },
     {
-      title: "Upcoming Semester",
-      value: upcomingSemester ? upcomingSemester.name : "N/A",
+      titleKey: "progress.upcoming.semester",
+      value: upcomingSemester ? upcomingSemester.name : t("progress.generate.roadmap"),
       subtitle: upcomingSemester
-        ? `${upcomingSemester.courses.length} courses · ${upcomingSemester.totalHours} hrs`
-        : "Generate a roadmap",
+        ? t("progress.courses.detail", { count: upcomingSemester.courses.length, hours: upcomingSemester.totalHours })
+        : t("progress.generate.first"),
       icon: Calendar,
       color: "from-violet-500 to-purple-500",
     },
     {
-      title: "Available Courses",
+      titleKey: "progress.available.courses",
       value: availableCourses.length.toString(),
-      subtitle: `${availableCourses.reduce((s, c) => s + c.hours, 0)} hrs available`,
+      subtitle: t("progress.hours.available", { hours: availableCourses.reduce((s, c) => s + c.hours, 0) }),
       icon: BookOpen,
       color: "from-emerald-500 to-teal-500",
     },
     {
-      title: "Locked Courses",
+      titleKey: "progress.locked.courses",
       value: lockedCourses.length.toString(),
       subtitle: lockedCourses.length > 0 ? 
-        `${lockedCourses.slice(0, 3).map((c) => c.code).join(", ")}${lockedCourses.length > 3 ? "..." : ""}` : 
-        "None locked",
+        t("progress.locked.detail", { courses: lockedCourses.slice(0, 3).map((c) => c.code).join(", ") + (lockedCourses.length > 3 ? "..." : "") }) : 
+        t("progress.none.locked"),
       icon: Lock,
       color: "from-amber-500 to-orange-500",
     },
     {
-      title: "Hardest Remaining",
-      value: hardestRemaining?.code || "N/A",
+      titleKey: "progress.hardest.remaining",
+      value: hardestRemaining?.code || t("progress.all.completed"),
       subtitle: hardestRemaining
-        ? `${hardestRemaining.difficulty} · ${hardestRemaining.hours} hrs`
-        : "All completed",
+        ? t("progress.hardest.detail", { difficulty: hardestRemaining.difficulty, hours: hardestRemaining.hours })
+        : t("progress.all.completed"),
       icon: AlertTriangle,
       color: "from-red-500 to-rose-500",
     },
     {
-      title: "Credits Remaining",
+      titleKey: "progress.credits.remaining",
       value: `${stats.remainingHours}`,
-      subtitle: `of ${stats.totalHours} total hrs`,
+      subtitle: t("progress.credits.remaining.detail", { total: stats.totalHours }),
       icon: Target,
       color: "from-cyan-500 to-blue-500",
     },
     {
-      title: "Current GPA",
+      titleKey: "progress.current.gpa",
       value: gpaInfo.currentGPA.toFixed(2),
       subtitle: gpaInfo.maxPossibleGPA > 0
-        ? `Max possible: ${gpaInfo.maxPossibleGPA.toFixed(2)}`
-        : "No grades yet",
+        ? t("progress.max.possible", { gpa: gpaInfo.maxPossibleGPA.toFixed(2) })
+        : t("progress.no.grades"),
       icon: Sparkles,
       color: "from-pink-500 to-rose-500",
     },
     {
-      title: "Estimated Graduation",
+      titleKey: "progress.estimated.graduation",
       value: graduationPrediction
-        ? `Year ${graduationPrediction.estimatedYear}`
-        : "N/A",
+        ? t("progress.semester.name", { semester: `Year ${graduationPrediction.estimatedYear}` })
+        : t("progress.generate.first"),
       subtitle: graduationPrediction
         ? graduationPrediction.estimatedSemester
-        : "Generate roadmap first",
+        : t("progress.generate.first"),
       icon: GraduationCap,
       color: "from-emerald-500 to-green-500",
     },
@@ -154,7 +157,7 @@ export function ProgressDashboard({
         const Icon = widget.icon;
         return (
           <motion.div
-            key={widget.title}
+            key={widget.titleKey}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: i * 0.05 }}
@@ -166,7 +169,7 @@ export function ProgressDashboard({
           >
             <div className="flex items-start justify-between mb-2">
               <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                {widget.title}
+                {t(widget.titleKey)}
               </p>
               <div
                 className={cn(

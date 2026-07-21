@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { DashboardStats, Course } from "@/types/course";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/lib/language-provider";
 
 const COLORS = {
   completed: "#10b981",
@@ -37,11 +38,12 @@ interface ChartsProps {
 }
 
 export function Charts({ stats, courses }: ChartsProps) {
+  const { t } = useLanguage();
   const pieData = useMemo(
     () => [
-      { name: "Completed", value: stats.completedHours, color: COLORS.completed },
-      { name: "Registered", value: stats.registeredHours, color: COLORS.registered },
-      { name: "Remaining", value: stats.remainingHours, color: COLORS.remaining },
+      { name: t("dashboard.completed"), value: stats.completedHours, color: COLORS.completed },
+      { name: t("dashboard.registered"), value: stats.registeredHours, color: COLORS.registered },
+      { name: t("dashboard.remaining"), value: stats.remainingHours, color: COLORS.remaining },
     ],
     [stats]
   );
@@ -106,7 +108,7 @@ export function Charts({ stats, courses }: ChartsProps) {
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Completed vs Remaining</CardTitle>
+          <CardTitle className="text-base">{t("dashboard.completed")} vs {t("dashboard.remaining")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -148,7 +150,7 @@ export function Charts({ stats, courses }: ChartsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Hours per Semester</CardTitle>
+          <CardTitle className="text-base">{t("dashboard.credits.breakdown")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -170,8 +172,8 @@ export function Charts({ stats, courses }: ChartsProps) {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
                   }}
                 />
-                <Bar dataKey="total" name="Total Hours" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="completed" name="Completed" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" name={t("dashboard.total.hours")} fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completed" name={t("dashboard.completed")} fill="#10b981" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -180,7 +182,7 @@ export function Charts({ stats, courses }: ChartsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Completion % per Semester</CardTitle>
+          <CardTitle className="text-base">{t("dashboard.progress")} %</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -204,7 +206,7 @@ export function Charts({ stats, courses }: ChartsProps) {
                   width={60}
                 />
                 <Tooltip
-                  formatter={(value: any) => [`${value}%`, "Completion"]}
+                  formatter={(value: any) => [`${value}%`, t("dashboard.progress")]}
                   contentStyle={{
                     borderRadius: "12px",
                     background: "rgba(255,255,255,0.95)",
@@ -214,7 +216,7 @@ export function Charts({ stats, courses }: ChartsProps) {
                 />
                 <Bar
                   dataKey="completion"
-                  name="Completion %"
+                  name={`${t("dashboard.progress")} %`}
                   fill="url(#completionGradient)"
                   radius={[0, 4, 4, 0]}
                 />
